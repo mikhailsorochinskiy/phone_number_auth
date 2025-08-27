@@ -6,7 +6,7 @@ from django.core.validators import RegexValidator
 
 
 class User(AbstractUser):
-    username = None
+    username = models.CharField(max_length=150, blank=True, null=True)
     phone_number = models.CharField(
         max_length=15,
         unique=True,
@@ -28,8 +28,8 @@ class User(AbstractUser):
 
     activated_invite_code = models.CharField(
         max_length=6,
-        unique=True,
         blank=True,
+        null=True,
         verbose_name="Активированный инвайт-код"
     )
 
@@ -40,7 +40,7 @@ class User(AbstractUser):
     )
 
     USERNAME_FIELD = 'phone_number'
-    REQUIRED_FIELDS = []
+    REQUIRED_FIELDS = ['username']
 
     class Meta:
         verbose_name = 'Пользователь'
@@ -52,7 +52,7 @@ class User(AbstractUser):
     def save(self, *args, **kwargs):
         # Генерируем инвайт-код только при создании пользователя
         if not self.user_invite_code:
-            self.invite_code = self.generate_invite_code()
+            self.user_invite_code = self.generate_invite_code()
         super().save(*args, **kwargs)
 
     def generate_invite_code(self):
@@ -64,3 +64,22 @@ class User(AbstractUser):
             if not User.objects.filter(user_invite_code=code).exists():
                 return code
 
+    def can_activate_invite_code(self):
+        """Проверяет, может ли пользователь активировать инвайт-код"""
+        return not self.activated_invite_code
+
+    def activate_invite_code(self, code_to_activate):
+        """Активирует инвайт-код с проверками"""
+        if not self.can_activate_invite_code():
+            raise ValueError("Вы уже активировали инвайт-код")
+
+        if code_to_activate == self.user_invite_code:
+            raise ValueError("Нельзя активировать собственный инвайт-код")
+
+        # Проверяем существование кода в системе
+        if not User.objects.filter(user_invite_code=code_to_activate).exists():
+            raise ValueError("Инвайт-код не найден")
+
+        self.activated_invite_code = code_to_activate
+        self.save()
+        return True
