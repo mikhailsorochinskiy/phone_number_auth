@@ -4,13 +4,17 @@ from .models import User
 
 class UserSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True, required=False)
-
     activate_invite = serializers.CharField(
         write_only=True,
         required=False,
         max_length=6,
         allow_blank=True
     )
+    referals = serializers.SerializerMethodField()
+
+    def get_referals(self, obj):
+        referals = User.objects.filter(activated_invite_code=obj.user_invite_code)
+        return [ref.phone_number for ref in referals]
 
     class Meta:
         model = User
@@ -20,7 +24,8 @@ class UserSerializer(serializers.ModelSerializer):
                   'password',
                   'activated_invite_code',
                   'activate_invite',
-                  'verification_code')
+                  'verification_code',
+                  'referals')
         read_only_fields = (
             'id',
             'user_invite_code',
