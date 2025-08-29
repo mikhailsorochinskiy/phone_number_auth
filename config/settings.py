@@ -142,3 +142,12 @@ REST_FRAMEWORK = {
         'rest_framework.permissions.IsAuthenticated',
     ],
 }
+
+# Настройки SMS Aero
+SMSAERO_EMAIL = os.getenv('SMSAERO_EMAIL')
+SMSAERO_API_KEY = os.getenv('SMSAERO_API_KEY')
+SMSAERO_URL = 'https://gate.smsaero.ru/v2/sms/send'
+
+# Настройки верификации
+VERIFICATION_CODE_LENGTH = 4
+VERIFICATION_CODE_EXPIRE_MINUTES = 10

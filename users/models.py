@@ -6,6 +6,7 @@ from django.core.validators import RegexValidator
 
 
 class User(AbstractUser):
+    password = None
     username = models.CharField(max_length=150, blank=True, null=True)
     phone_number = models.CharField(
         max_length=15,
@@ -31,12 +32,6 @@ class User(AbstractUser):
         blank=True,
         null=True,
         verbose_name="Активированный инвайт-код"
-    )
-
-    verification_code = models.CharField(
-        max_length=4,
-        blank=True,
-        verbose_name="Код верификации"
     )
 
     USERNAME_FIELD = 'phone_number'
