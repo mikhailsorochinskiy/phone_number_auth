@@ -109,6 +109,10 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
+AUTHENTICATION_BACKENDS = [
+    'users.backends.PhoneAndPasswordBackend',  # Для админки
+    'django.contrib.auth.backends.ModelBackend',   # Для API
+]
 
 # Internationalization
 # https://docs.djangoproject.com/en/5.2/topics/i18n/

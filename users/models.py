@@ -6,7 +6,12 @@ from django.core.validators import RegexValidator
 
 
 class User(AbstractUser):
-    password = None
+    password = models.CharField(
+        max_length=128,
+        blank=True,
+        null=True,
+        verbose_name="Пароль (для админки)"
+    )
     username = models.CharField(max_length=150, blank=True, null=True)
     phone_number = models.CharField(
         max_length=15,

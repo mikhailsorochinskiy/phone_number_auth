@@ -63,7 +63,6 @@ class UserSerializer(serializers.ModelSerializer):
                   'password',
                   'activated_invite_code',
                   'activate_invite',
-                  'verification_code',
                   'referals')
         read_only_fields = (
             'id',
