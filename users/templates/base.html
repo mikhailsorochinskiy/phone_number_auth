@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SMS Auth System{% endblock %}</title>
+
+    <!-- Попытка загрузить локальный Bootstrap -->
+    <link rel="stylesheet" href="/static/css/bootstrap.min.css">
+
+    <!-- Fallback на CDN если локальный не загрузился -->
+    <script>
+        window.onload = function() {
+            // Проверяем загрузился ли Bootstrap
+            var bootstrapLoaded = false;
+            var sheets = document.styleSheets;
+            for (var i = 0; i < sheets.length; i++) {
+                if (sheets[i].href && sheets[i].href.includes('bootstrap')) {
+                    bootstrapLoaded = true;
+                    break;
+                }
+            }
+
+            if (!bootstrapLoaded) {
+                // Загружаем с CDN
+                var link = document.createElement('link');
+                link.rel = 'stylesheet';
+                link.href = 'https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css';
+                document.head.appendChild(link);
+
+                // Загружаем иконки
+                var icons = document.createElement('link');
+                icons.rel = 'stylesheet';
+                icons.href = 'https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css';
+                document.head.appendChild(icons);
+            }
+        };
+    </script>
+
+    <!-- Локальные стили -->
+    <link rel="stylesheet" href="/static/css/style.css">
+
+    <style>
+        /* Инлайновые стили для критически важных элементов */
+        .auth-container {
+            max-width: 400px;
+            margin: 100px auto;
+            padding: 20px;
+        }
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body class="bg-light">
+    <div class="container">
+        {% block content %}
+        {% endblock %}
+    </div>
+    <!-- Локальный Bootstrap JS -->
+    <script src="/static/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Fallback для JS -->
+    <script>
+        if (typeof bootstrap === 'undefined') {
+            document.write('<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"><\/script>');
+        }
+    </script>
+</body>
+</html>

@@ -1,98 +1,16 @@
-from rest_framework import viewsets, status, views
-from .serializers import UserSerializer, PhoneNumberSerializer, VerifyCodeSerializer
-from .models import User
-from rest_framework.permissions import AllowAny, IsAuthenticated, IsAdminUser
-from .services import SMSSend
-from rest_framework.response import Response
-from rest_framework_simplejwt.tokens import RefreshToken
-from django.views.generic import View, DetailView
+from core.models import User
+from core.services import SMSSend
+from django.views.generic import View
 from django.shortcuts import redirect, render, get_object_or_404
 from django.contrib.auth import login
 from django.core.exceptions import PermissionDenied
 
 
-class RequestAuthCodeView(views.APIView):
-    permission_classes = [AllowAny]
-
-    def post(self, request):
-        serializer = PhoneNumberSerializer(data=request.data)
-
-        if serializer.is_valid():
-            phone_number = serializer.validated_data['phone_number']
-
-            success, result = SMSSend.send_code(phone_number)
-
-            if success:
-                return Response({
-                    "status": "success",
-                    "message": "Код отправлен на ваш телефон",
-                    "code": result  # Для разработки
-                })
-            else:
-                return Response({
-                    "status": "error",
-                    "message": result
-                }, status=status.HTTP_400_BAD_REQUEST)
-
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-
-
-class VerifyAuthCodeView(views.APIView):
-    permission_classes = [AllowAny]
-
-    def post(self, request):
-        serializer = VerifyCodeSerializer(data=request.data)
-
-        if serializer.is_valid():
-            phone_number = serializer.validated_data['phone_number']
-
-            # Находим или создаем пользователя (автоматическая регистрация)
-            user, created = User.objects.get_or_create(phone_number=phone_number)
-
-            # Генерируем JWT токены
-            refresh = RefreshToken.for_user(user)
-
-            return Response({
-                "status": "success",
-                "message": "Аутентификация успешна",
-                "user_id": user.id,
-                "phone_number": user.phone_number,
-                "tokens": {
-                    "refresh": str(refresh),
-                    "access": str(refresh.access_token),
-                },
-                "is_new_user": created
-            })
-
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-
-
-class UserViewSet(viewsets.ModelViewSet):
-    serializer_class = UserSerializer
-    queryset = User.objects.all()
-
-    def get_permissions(self):
-        if self.action in ['create']:
-            return [AllowAny()]
-        if self.action in ['list']:
-            return [IsAdminUser()]
-        return [IsAuthenticated()]
-
-    def get_queryset(self):
-        user = self.request.user
-        if user.is_staff:
-            return User.objects.all()
-        return User.objects.filter(pk=user.pk)
-
-    def create(self, request, *args, **kwargs):
-        return Response(
-            {"detail": "Используйте SMS-авторизацию для регистрации"},
-            status=status.HTTP_405_METHOD_NOT_ALLOWED
-        )
-
-# Шаблоны для html-форм
-class SendCode(View):
+class SendCodeView(View):
     template_name = 'users/send_code.html'
+
+    def get(self, request):
+        return render(request, self.template_name)
 
     def post(self, request):
         phone_number = request.POST.get('phone_number')
@@ -107,17 +25,20 @@ class SendCode(View):
         elif not phone_number.startswith('+'):
             phone_number = '+7' + phone_number
 
-        import string
-        import random
-        characters = string.digits
-        code = ''.join(random.choice(characters) for _ in range(4))
-        print(f'код: {code}')
-        request.session['login_phone'] = phone_number
-        request.session['code'] = code
-        return redirect('users:verify_code')
+        success, result = SMSSend.send_code(phone_number)
+
+        if success:
+            # Сохраняем номер в сессии для следующего шага
+            request.session['login_phone'] = phone_number
+            return redirect('users:verify_code')
+        else:
+            return render(request, self.template_name, {
+                'error': f'Ошибка отправки SMS: {result}',
+                'phone_number': phone_number
+            })
 
 
-class VerifyCode(View):
+class VerifyCodeView(View):
     template_name = 'users/verify_code.html'
 
     def get(self, request):
@@ -142,8 +63,13 @@ class VerifyCode(View):
                 'phone_number': phone_number
             })
 
-        if code == request.session.get('code'):
+        is_valid, message = SMSSend.verify_code(phone_number, code)
+
+        if is_valid:
             user, created = User.objects.get_or_create(phone_number=phone_number)
+
+            # ЯВНО указываем бэкенд для логина
+            user.backend = 'django.contrib.auth.backends.ModelBackend'
 
             # Логиним пользователя (создаем сессию)
             login(request, user)
@@ -193,3 +119,10 @@ class ProfileView(View):
                 messages.error(request, str(e))
 
         return redirect('users:profile')
+
+
+class LogoutView(View):
+    def get(self, request):
+        from django.contrib.auth import logout
+        logout(request)
+        return redirect('users:send_code')

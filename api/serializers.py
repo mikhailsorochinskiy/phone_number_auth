@@ -1,7 +1,7 @@
 from rest_framework import serializers
-from .models import User
+from core.models import User
 from django.core.validators import RegexValidator
-from .services import SMSSend
+from core.services import SMSSend
 
 
 class PhoneNumberSerializer(serializers.Serializer):

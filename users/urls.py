@@ -1,14 +1,12 @@
 from django.urls import path
-from rest_framework.routers import DefaultRouter
-from .views import UserViewSet, RequestAuthCodeView, VerifyAuthCodeView
+from .views import SendCodeView, VerifyCodeView, ProfileView, LogoutView
 
 
 app_name = 'users'
 
-router = DefaultRouter()
-router.register(r'users', UserViewSet, basename='users')
-
 urlpatterns = [
-    path('auth/request-code/', RequestAuthCodeView.as_view(), name='request_auth_code'),
-    path('auth/verify-code/', VerifyAuthCodeView.as_view(), name='verify_auth_code'),
-] + router.urls
+    path('send-code/', SendCodeView.as_view(), name='send_code'),
+    path('verify-code/', VerifyCodeView.as_view(), name='verify_code'),
+    path('profile/', ProfileView.as_view(), name='profile'),
+    path('logout/', LogoutView.as_view(), name='logout'),
+]
