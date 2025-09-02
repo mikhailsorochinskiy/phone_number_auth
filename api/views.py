@@ -41,8 +41,17 @@ class VerifyAuthCodeView(views.APIView):
 
         if serializer.is_valid():
             phone_number = serializer.validated_data['phone_number']
+            code = serializer.validated_data['code']
 
-            # Находим или создаем пользователя (автоматическая регистрация)
+            is_valid, message = SMSSend.verify_code(phone_number, code)
+
+            if not is_valid:
+                return Response({
+                    "status": "error",
+                    "message": message
+                }, status=status.HTTP_400_BAD_REQUEST)
+
+            # Находим или создаем пользователя только если код верный
             user, created = User.objects.get_or_create(phone_number=phone_number)
 
             # Генерируем JWT токены
@@ -61,7 +70,6 @@ class VerifyAuthCodeView(views.APIView):
             })
 
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-
 
 class UserViewSet(viewsets.ModelViewSet):
     serializer_class = UserSerializer
