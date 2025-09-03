@@ -160,3 +160,10 @@ SMSAERO_URL = 'https://gate.smsaero.ru/v2/sms/send'
 # Настройки верификации
 VERIFICATION_CODE_LENGTH = 4
 VERIFICATION_CODE_EXPIRE_MINUTES = 10
+
+CACHES = {
+    'default': {
+        'BACKEND': 'django_redis.cache.RedisCache',
+        'LOCATION': 'redis://127.0.0.1:6379/0',  # База 0
+    }
+}

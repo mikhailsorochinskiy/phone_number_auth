@@ -1,10 +1,8 @@
-import requests
 from django.conf import settings
-import string
-import random
 from django.core.cache import cache
+import string, random
 from django.utils import timezone
-from datetime import timedelta
+import requests
 
 
 class SMSSend:

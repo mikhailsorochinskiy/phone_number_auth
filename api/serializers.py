@@ -4,6 +4,20 @@ from django.core.validators import RegexValidator
 from core.services import SMSSend
 
 
+def normalize_phone_number(phone_number):
+    if not phone_number:
+        return phone_number
+
+    if phone_number.startswith('8'):
+        phone_number = '+7' + phone_number[1:]
+    elif phone_number.startswith('7'):
+        phone_number = '+' + phone_number
+    elif not phone_number.startswith('+'):
+        phone_number = '+7' + phone_number
+    return phone_number
+
+
+
 class PhoneNumberSerializer(serializers.Serializer):
     phone_number = serializers.CharField(
         max_length=15,
@@ -15,30 +29,18 @@ class PhoneNumberSerializer(serializers.Serializer):
         ]
     )
 
-    def validate_phone_number(self, value):
-        if value.startswith('8'):
-            value = '+7' + value[1:]
-        elif value.startswith('7'):
-            value = '+' + value
-        elif not value.startswith('+'):
-            value = '+7' + value
-        return value
+    @staticmethod
+    def validate_phone_number(value):
+        return normalize_phone_number(value)
 
 
 class VerifyCodeSerializer(serializers.Serializer):
     phone_number = serializers.CharField(max_length=15)
     code = serializers.CharField(max_length=4, min_length=4)
 
-    def validate(self, data):
-        phone_number = data['phone_number']
-        code = data['code']
-
-        is_valid, message = SMSSend.verify_code(phone_number, code)
-
-        if not is_valid:
-            raise serializers.ValidationError({"code": message})
-
-        return data
+    @staticmethod
+    def validate_phone_number(value):
+        return normalize_phone_number(value)
 
 
 class UserSerializer(serializers.ModelSerializer):
