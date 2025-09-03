@@ -135,6 +135,7 @@ STATIC_URL = 'static/'
 
 
 STATICFILES_DIRS = [BASE_DIR / 'static']
+STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
@@ -164,6 +165,6 @@ VERIFICATION_CODE_EXPIRE_MINUTES = 10
 CACHES = {
     'default': {
         'BACKEND': 'django_redis.cache.RedisCache',
-        'LOCATION': 'redis://127.0.0.1:6379/0',  # База 0
+        'LOCATION': 'redis://redis:6379/0',  # База 0
     }
 }
