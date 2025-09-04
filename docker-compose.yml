@@ -38,6 +38,7 @@ services:
       - ./.env
     environment:
       POSTGRES_HOST: db
+      REDIS_URL: 'redis://redis:6379/0'
 
 volumes:
   postgres_data:

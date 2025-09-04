@@ -165,6 +165,6 @@ VERIFICATION_CODE_EXPIRE_MINUTES = 10
 CACHES = {
     'default': {
         'BACKEND': 'django_redis.cache.RedisCache',
-        'LOCATION': 'redis://redis:6379/0',  # База 0
+        'LOCATION': os.getenv('REDIS_URL', 'redis://localhost:6379/0'),  # Используйте переменную окружения
     }
 }

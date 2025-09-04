@@ -81,7 +81,7 @@ class AuthAPITest(APITestCase):
         response = self.client.post(self.verify_code_url, data)
 
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-        self.assertEqual(str(response.data['code'][0]), 'Неверный код')
+        self.assertEqual(response.data['message'], 'Неверный код')
 
     @patch('api.views.SMSSend.verify_code')
     def test_verify_code_service_error(self, mock_verify_code):
@@ -92,7 +92,7 @@ class AuthAPITest(APITestCase):
         response = self.client.post(self.verify_code_url, data)
 
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-        self.assertEqual(str(response.data['code'][0]), 'Ошибка сервиса')
+        self.assertEqual(response.data['message'], 'Ошибка сервиса')
 
     def test_verify_code_serializer_invalid_phone(self):
         """Тест невалидного номера телефона"""

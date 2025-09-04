@@ -22,6 +22,7 @@ SECRET_KEY=
 DEBUG=True
 SMSAERO_EMAIL=
 SMSAERO_API_KEY=
+REDIS_URL=
 
 ## Запуск
 ```bash
