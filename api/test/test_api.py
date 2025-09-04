@@ -1,10 +1,9 @@
-# api/tests/test_api.py
 from rest_framework.test import APITestCase, APIClient
 from rest_framework import status
 from django.urls import reverse
 from core.models import User
 from django.core.cache import cache
-from unittest.mock import patch, MagicMock
+from unittest.mock import patch
 
 
 class AuthAPITest(APITestCase):

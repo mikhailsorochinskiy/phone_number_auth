@@ -1,6 +1,3 @@
-from unittest.mock import Mock
-
-
 class MockSMSService:
     """Мок-сервис для веб-тестов"""
 

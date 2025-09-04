@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.core.cache import cache
-import string, random
+import string
+import random
 from django.utils import timezone
 import requests
 

@@ -1,7 +1,6 @@
 from rest_framework import serializers
 from core.models import User
 from django.core.validators import RegexValidator
-from core.services import SMSSend
 
 
 def normalize_phone_number(phone_number):
@@ -15,7 +14,6 @@ def normalize_phone_number(phone_number):
     elif not phone_number.startswith('+'):
         phone_number = '+7' + phone_number
     return phone_number
-
 
 
 class PhoneNumberSerializer(serializers.Serializer):

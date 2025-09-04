@@ -1,9 +1,8 @@
 from core.models import User
 from core.services import SMSSend
 from django.views.generic import View
-from django.shortcuts import redirect, render, get_object_or_404
+from django.shortcuts import redirect, render
 from django.contrib.auth import login
-from django.core.exceptions import PermissionDenied
 
 
 class SendCodeView(View):

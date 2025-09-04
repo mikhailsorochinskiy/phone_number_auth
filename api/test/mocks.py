@@ -1,6 +1,3 @@
-from unittest.mock import Mock
-
-
 class MockSMSSend:
     """Мок-класс для имитации отправки и проверки SMS кодов"""
 
