@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+
+{% block title %}Профиль пользователя{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="bi bi-person-circle me-2"></i>Профиль пользователя</h4>
+                </div>
+                <div class="card-body">
+                    <!-- Сообщения -->
+                    {% if messages %}
+                    {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                    {% endfor %}
+                    {% endif %}
+
+                    <!-- Информация о пользователе -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <h6><i class="bi bi-telephone me-2"></i>Номер телефона</h6>
+                                    <p class="fs-5 fw-bold">{{ user.phone_number }}</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <h6><i class="bi bi-key me-2"></i>Ваш инвайт-код</h6>
+                                    <p class="fs-5 fw-bold text-primary">{{ user.user_invite_code }}</p>
+                                    <small class="text-muted">Поделитесь этим кодом с друзьями</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Активация инвайт-кода -->
+                    {% if not user.activated_invite_code %}
+                    <div class="card mb-4">
+                        <div class="card-header bg-warning text-dark">
+                            <h6 class="mb-0"><i class="bi bi-gift me-2"></i>Активировать инвайт-код</h6>
+                        </div>
+                        <div class="card-body">
+                            <form method="post">
+                                {% csrf_token %}
+                                <div class="input-group">
+                                    <input type="text" 
+                                           class="form-control form-control-lg" 
+                                           name="invite_code" 
+                                           placeholder="Введите код друга (6 символов)" 
+                                           maxlength="6"
+                                           required
+                                           style="text-transform: uppercase;">
+                                    <button type="submit" class="btn btn-warning btn-lg">
+                                        <i class="bi bi-check-lg me-1"></i>Активировать
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-success">
+                        <i class="bi bi-check-circle me-2"></i>
+                        <strong>Активированный код:</strong> {{ user.activated_invite_code }}
+                    </div>
+                    {% endif %}
+
+                    <!-- Список рефералов -->
+                    <div class="card">
+                        <div class="card-header bg-info text-white">
+                            <h6 class="mb-0"><i class="bi bi-people me-2"></i>Ваши рефералы</h6>
+                        </div>
+                        <div class="card-body">
+                            {% if referrals %}
+                            <div class="list-group">
+                                {% for referral in referrals %}
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <i class="bi bi-person me-2"></i>
+                                        {{ referral.phone_number }}
+                                    </div>
+                                    <span class="badge bg-success rounded-pill">
+                                        <i class="bi bi-check"></i>
+                                    </span>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            {% else %}
+                            <div class="text-center text-muted py-3">
+                                <i class="bi bi-people fs-1 d-block mb-2"></i>
+                                <p>У вас пока нет рефералов</p>
+                                <small>Поделитесь своим инвайт-кодом с друзьями</small>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Кнопка выхода -->
+                    <div class="text-center mt-4">
+                        <a href="{% url 'users:logout' %}" class="btn btn-outline-danger">
+                            <i class="bi bi-box-arrow-right me-1"></i>Выйти
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

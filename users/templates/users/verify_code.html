@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+
+{% block title %}Подтверждение кода{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="card">
+        <div class="card-body p-4">
+            <div class="text-center mb-4">
+                <i class="bi bi-chat-dots fs-1 text-primary mb-3"></i>
+                <h2 class="card-title">Подтверждение</h2>
+                <p class="text-muted">Код отправлен на номер:<br><strong>{{ phone_number }}</strong></p>
+            </div>
+
+            {% if error %}
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <i class="bi bi-exclamation-triangle me-2"></i>
+                {{ error }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            {% endif %}
+
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="phone_number" value="{{ phone_number }}">
+                
+                <div class="mb-4">
+                    <label class="form-label">Введите 4-значный код:</label>
+                    <div class="d-flex justify-content-between gap-2">
+                        <input type="text" class="form-control form-control-lg code-input text-center" 
+                               name="code1" maxlength="1" pattern="[0-9]" required>
+                        <input type="text" class="form-control form-control-lg code-input text-center" 
+                               name="code2" maxlength="1" pattern="[0-9]" required>
+                        <input type="text" class="form-control form-control-lg code-input text-center" 
+                               name="code3" maxlength="1" pattern="[0-9]" required>
+                        <input type="text" class="form-control form-control-lg code-input text-center" 
+                               name="code4" maxlength="1" pattern="[0-9]" required>
+                    </div>
+                    <input type="hidden" name="code" id="fullCode">
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg w-100 mb-3">
+                    <i class="bi bi-check-circle me-2"></i>Подтвердить
+                </button>
+            </form>
+
+            <div class="text-center">
+                <a href="{% url 'users:send_code' %}" class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-arrow-left me-1"></i>Изменить номер
+                </a>
+            </div>
+
+            <div class="text-center mt-3">
+                <small class="text-muted">
+                    Не получили код? <a href="#" class="text-decoration-none">Отправить повторно</a>
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Скрипт для объединения цифр кода в одно поле
+    document.addEventListener('DOMContentLoaded', function() {
+        const codeInputs = document.querySelectorAll('.code-input');
+        const fullCodeInput = document.getElementById('fullCode');
+        
+        function updateFullCode() {
+            let code = '';
+            codeInputs.forEach(input => {
+                code += input.value;
+            });
+            fullCodeInput.value = code;
+        }
+        
+        codeInputs.forEach(input => {
+            input.addEventListener('input', function() {
+                updateFullCode();
+                if (this.value.length === 1) {
+                    const next = this.nextElementSibling;
+                    if (next && next.classList.contains('code-input')) {
+                        next.focus();
+                    }
+                }
+            });
+            
+            input.addEventListener('keydown', function(e) {
+                if (e.key === 'Backspace' && this.value === '') {
+                    const prev = this.previousElementSibling;
+                    if (prev && prev.classList.contains('code-input')) {
+                        prev.focus();
+                    }
+                }
+            });
+        });
+    });
+</script>
+{% endblock %}
